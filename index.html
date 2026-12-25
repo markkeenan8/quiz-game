@@ -1,0 +1,68 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kop IQ · Liverpool FC Quiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101012;color:#fff7e9;font:16px Arial,sans-serif}header,main,footer{width:min(94%,970px);margin:auto}header,nav,.row,form,label{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:82px}button,input,dialog{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;padding:10px;font-weight:bold;border-radius:10px}button:hover{background:#ffffff14}svg{vertical-align:middle;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.logo{font:italic 1000 26px Arial;letter-spacing:-1.5px;padding:0}.logo svg{height:37px;width:37px;margin-right:8px}em{color:#ff4149}nav button{border:1px solid #39393c}nav span{margin-left:8px;font-size:14px}main,dialog{background:#1b1b1f;border:1px solid #363438;border-radius:22px;overflow:hidden}.hero{background:linear-gradient(90deg,#0f090ce6,transparent 75%),linear-gradient(0deg,#1b1b1f,transparent 19%),url(art.webp) center 55%/cover;padding:clamp(24px,5vw,56px)}small,summary,.tag{font:bold 12px Arial;letter-spacing:1.7px;text-transform:uppercase}.tag{display:inline-block;padding:8px 11px;background:#af1223;border-radius:5px}h1{font:italic 1000 clamp(60px,10vw,112px)/.86 Arial;letter-spacing:-.065em;margin:24px 0;transform:scaleX(.78);transform-origin:left;width:127%;text-shadow:0 3px #0002}p{line-height:1.5;color:#c9c6c6}.hero p{font-size:1.15rem;color:white;margin-bottom:0}.panel{padding:26px clamp(18px,5vw,56px) 32px}.tiers{display:flex;gap:12px;margin:0 0 24px}.tiers div{flex:1;background:#26262b;border:1px solid #39393e;padding:15px 4px;border-radius:10px;text-align:center;font-weight:bold}.tiers b{font:italic 1000 28px Arial;vertical-align:middle;margin-right:9px}.tiers div:nth-child(2) b{color:#66decf}.tiers div:last-child b,.gold{color:#ffce62}.primary{background:#ed2336;color:white;width:100%;padding:18px;font-size:1.2rem}.primary:hover{background:#fc3746}summary{text-align:center;cursor:pointer;margin-top:25px;color:#d5cece}footer{text-align:center;color:#aaa;font-size:13px;padding:16px}dialog{width:min(92%,500px);max-height:85dvh;overflow:auto;padding:24px;background:#202024;color:white}dialog::backdrop{background:#000b}label,.line{padding:14px 0;border-bottom:1px solid #ffffff22}input[type=checkbox]{width:24px;height:24px;accent-color:#ee2638}h2{font-size:1.8rem;margin:14px 0}form input{min-width:0;flex:1;background:#101012;padding:16px;border:1px solid #888;border-radius:9px;font-size:1.1rem}form .primary{width:auto}.pitch{position:relative;height:95px;margin:25px 10px;border:2px solid #bccfc699;background:repeating-linear-gradient(90deg,#20594b 0 10%,#245f51 10% 20%)}.pitch:before{content:'';position:absolute;inset:0 50% 0 0;border-right:2px solid #fff6}.pitch:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border:2px solid #fff6;border-radius:50%}.pitch span{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:28px;z-index:1}.play{max-width:720px}.play .hero{padding-block:28px}.play h2{max-width:550px}.muted{color:#bbb}#clock{font-weight:bold;color:#ffce62}#msg{color:#ff9292}#msg:empty{display:none}
+@media(max-width:620px){header{height:66px}nav span{display:none}.hero{padding:27px 20px;background-position:60% center}h1{font-size:16vw;margin:32px 0}.hero p{font-size:1rem}.tiers b{display:block;margin:0 0 5px}.tiers div{font-size:13px}.tiers{gap:6px}.panel{padding:20px 15px}.play h2{font-size:1.35rem}.play .hero{padding:15px}.pitch{height:68px;margin:16px 8px}small{font-size:10px}.logo{font-size:23px}nav{gap:5px}}
+</style>
+<header><button class=logo onclick="home()"><svg viewBox="0 0 36 40"><path fill="#e12637" stroke="#ff5860" d="M2 4L18 1L34 4V20Q34 30 18 39Q2 30 2 20Z"/><path d="M11 10V27M23 10L12 19L23 28M21 18H27M22 22H26" stroke-width="3"/></svg>KOP <em>IQ</em></button>
+<nav><button aria-label="Journal" onclick="journal()"><svg viewBox="0 0 24 24"><path d="M4 20V5Q4 3 6 3H20V21H6Q2 19 6 17H20M9 8H15M9 12H13"/></svg><span>Journal</span></button><button aria-label="Settings" onclick="settings()"><svg viewBox="0 0 24 24"><path d="M3 6H7M11 6H21M3 18H13M17 18H21"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg></button></nav></header>
+<main id="app"></main><footer><button onclick="start(true)">Practice round</button> · <button onclick="privacy()">Privacy</button><br>Unofficial Liverpool FC fan quiz</footer>
+<dialog id="modal"></dialog>
+<script>
+let data={},practice=false,busy=false,tick,offline=false
+const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'})
+const sum=a=>a.reduce((s,x)=>s+x,0)
+async function api(a){return (await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)})).json()}
+function home(){
+ clearInterval(tick)
+ app.className=''
+ app.innerHTML=`<div class=hero><div class=tag>Daily challenge</div><h1>LIVERPOOL<br><em>FC QUIZ</em></h1><small>7 questions &nbsp; / &nbsp; ${localStorage.timer==='off'?'Untimed':'25 sec each'}</small><p>The rarer your answer, the further you go.</p></div>
+<div class=panel><div class=tiers><div><b>1×</b>Common</div><div><b>2×</b>Uncommon</div><div><b>3×</b>Rare</div></div>
+<button class=primary onclick="start(false)">${data.history?.[day()]?'View today’s result':data.active?'Resume today’s quiz':'Start today’s quiz'} &nbsp; →</button>
+<details><summary>How to play</summary><p>Give one correct answer to each question. Surnames count. Wrong guesses are free, so keep trying until time runs out. Pass to move on for zero points.</p><p>Each correct answer moves the ball 1, 2 or 3 spaces out of 21. Rarity is set in advance. Everyone gets the same daily round, refreshed at midnight UK time. Practice doesn’t affect your streak.</p></details></div>`
+}
+function pop(title,body){modal.innerHTML=`<div class=row><h2>${title}</h2><button onclick="modal.close()" aria-label="Close">✕</button></div>`+body;modal.showModal()}
+function privacy(){pop('Privacy',offline?'<p>Progress and preferences stay in this browser. Clear site data to remove them.</p>':'<p>A random guest cookie links this browser to your game progress, accepted answers and scores on the server. Settings stay in your browser. No email is required. Clearing cookies loses access to your history.</p>')}
+function settings(){pop('Settings',`<label>25-second timer<input type=checkbox ${localStorage.timer==='off'?'':'checked'} onchange="localStorage.timer=this.checked?'on':'off';if(!app.className)home()"></label><label>Large text<input type=checkbox ${localStorage.large==='1'?'checked':''} onchange="localStorage.large=+this.checked;size()"></label><p>Timer changes apply to new rounds. The clock keeps running during a question.</p>`)}
+function size(){document.documentElement.style.fontSize=localStorage.large==='1'?'20px':'16px'}
+function journal(){
+ const h=data.history||{},dates=Object.keys(h).sort(),scores=dates.map(d=>sum(h[d]))
+ let streak=0,best=0,last=0
+ for(let d of dates){streak=Date.parse(d)-last===86400000?streak+1:1;best=Math.max(best,streak);last=Date.parse(d)}
+ if(Date.parse(day())-last>86400000)streak=0
+ pop('Your journal',`<p>${dates.length} played · ${streak} day streak · Best streak ${best}</p><p>Average ${(sum(scores)/(scores.length||1)).toFixed(1)} / 21 · ${Object.values(h).flat().filter(x=>x===3).length} rare answers</p><small>Recent matches</small>`+(dates.reverse().slice(0,30).map(d=>`<div class="line row">${d}<b>${sum(h[d])} / 21</b></div>`).join('')||'<p>Finish today’s quiz to start your streak.</p>'))
+}
+function start(p){practice=p;send('start')}
+async function send(action,value=''){
+ if(busy)return
+ busy=true
+ try{
+ data=await api({action,value,practice,index:data.results?.length,timed:localStorage.timer!=='off'})
+ if(!action)home()
+ else render()
+ }catch(e){clearInterval(tick);pop('Game interrupted','<p>Reload to recover your saved round.</p><button class=primary onclick="location.reload()">Reload</button>')}
+ finally{busy=false}
+}
+function render(){
+ clearInterval(tick)
+ const {question:q,results:r,timed,left,error}=data,n=r.length,last=r.at(-1),score=sum(r.map(x=>x.x))
+ app.className='play'
+ app.innerHTML=`<div class=hero><div class=row><small>${practice?'Practice':'Daily'} · ${n===7?'Full time':'Question '+(n+!!q)+' of 7'}</small><b>${score} / 21 pts</b></div>
+ <div class=pitch><span style="left:${score/21*100}%">⚽</span></div></div><div class=panel>`+
+ (q?`<div class=row><small>${q[0]}</small><span id=clock>∞</span></div><h2>${q[1]}</h2><form onsubmit="event.preventDefault();send('guess',answer.value)"><input id=answer maxlength=80 required aria-label="Your answer" placeholder="Your answer" autocomplete=off><button class=primary>Go →</button></form><p role=status id=msg>${error}</p><button onclick="send('pass')">Pass question →</button>`:
+ n===7?`<h2>Full time · ${score}/21</h2>${r.map(x=>`<div class="line row"><div><small class=muted>${x.topic}</small><br>${x.name}</div><b class=gold>${x.x}×</b></div>`).join('')}<p>3× answer to the final question: ${last.rare}</p><button class=primary onclick="shareScore()">Share result</button><button onclick="home()">Back home</button>`:
+ `<small>${last.topic}</small><h2>${last.name} <span class=gold>${last.x}×</span></h2><p>${['No points','Common · +1 point','Uncommon · +2 points','Rare · +3 points'][last.x]}</p>${last.x<3?'<p>3× answer: '+last.rare+'</p>':''}<button class=primary onclick="send('next')">Next question →</button>`)+ '</div>'
+ if(q){
+ answer.focus()
+ if(timed){
+ const end=Date.now()+left
+ function update(){let t=Math.ceil((end-Date.now())/1000);clock.textContent=Math.max(0,t)+'s';if(t<=0)send('timeout')}
+ tick=setInterval(update,200);update()
+ }
+ }
+}
+async function shareScore(){
+ const xs=data.results.map(r=>r.x),text='Kop IQ · '+data.day+' · '+sum(xs)+'/21 '+xs.map(x=>['⬛','🟥','🟩','🟨'][x]).join('')
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);pop('Copied!',text)}}catch{pop('Share result',text)}
+}
+size();send()
+</script></html>
